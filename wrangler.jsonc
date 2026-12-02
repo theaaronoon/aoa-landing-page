@@ -3,8 +3,12 @@
   // "name" must match the Worker's name in the Cloudflare dashboard.
   "name": "aoa-landing-page",
   "compatibility_date": "2026-11-01",
+  // worker.js only runs for video files, so viewers can skip around in the VSL.
+  "main": "worker.js",
   "assets": {
     "directory": "./",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/assets/*.mp4"]
   }
 }

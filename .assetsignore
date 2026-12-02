@@ -3,3 +3,4 @@ README.txt
 .git
 .gitignore
 .assetsignore
+worker.js
