@@ -3,6 +3,12 @@
 // Only requests matching "run_worker_first" in wrangler.jsonc reach this code;
 // everything else on the site is served straight from the assets as before.
 
+// Size of each video, matched to its ETag so a replaced file is never sliced with a stale size.
+// When you replace a video, update its entry or delete it (an unknown file still works, just slower).
+const KNOWN_SIZES = {
+  "/assets/vsl-1.mp4": { size: 21670144, etag: '"ddab3bb5ef5e5e4aef5f1a71e31b8978"' },
+};
+
 function parseRange(header, size) {
   const m = /^bytes=(\d*)-(\d*)$/.exec((header || "").trim());
   if (!m || (m[1] === "" && m[2] === "")) return null;
@@ -51,28 +57,41 @@ export default {
     const headers = new Headers(res.headers);
     headers.set("Accept-Ranges", "bytes");
     const rangeHeader = request.headers.get("Range");
-    let size = Number(res.headers.get("Content-Length")) || 0;
-    if (!size) {
-      // Some asset responses arrive without a length; ask for it with a HEAD request.
-      const head = await env.ASSETS.fetch(new Request(request.url, { method: "HEAD" }));
-      size = Number(head.headers.get("Content-Length")) || 0;
-    }
-    headers.set("X-Range-Debug", [rangeHeader || "none", res.headers.get("Content-Length") || "nolen", size, [...res.headers.keys()].join(",")].join(" | "));
-    if (!rangeHeader || !size || request.method !== "GET") {
+    if (!rangeHeader || request.method !== "GET") {
       return new Response(res.body, { status: 200, headers });
     }
 
+    // The asset store does not report a length, which a range reply needs.
+    // Known videos carry their size here; any other file is measured by reading it.
+    let body = res.body;
+    const known = KNOWN_SIZES[new URL(request.url).pathname];
+    let size = Number(res.headers.get("Content-Length")) || 0;
+    const tag = (e) => (e || "").replace(/^W\//, "").replace(/"/g, "");
+    if (!size && known && tag(known.etag) === tag(res.headers.get("ETag"))) size = known.size;
+    if (!size) {
+      const buf = await res.arrayBuffer();
+      size = buf.byteLength;
+      body = new Response(buf).body;
+    }
     const range = parseRange(rangeHeader, size);
-    if (range === null) return new Response(res.body, { status: 200, headers });
+    if (range === null) return new Response(body, { status: 200, headers });
     if (range === "invalid") {
-      res.body && res.body.cancel();
+      body && body.cancel();
       headers.set("Content-Range", `bytes */${size}`);
       headers.delete("Content-Length");
       return new Response(null, { status: 416, headers });
     }
 
+    const length = range.end - range.start + 1;
     headers.set("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
-    headers.set("Content-Length", String(range.end - range.start + 1));
-    return new Response(sliceBody(res.body, range.start, range.end), { status: 206, headers });
+    headers.set("Content-Length", String(length));
+    let out = sliceBody(body, range.start, range.end);
+    if (typeof FixedLengthStream !== "undefined") {
+      // Lets Cloudflare send a real Content-Length for the slice.
+      const fixed = new FixedLengthStream(length);
+      out.pipeTo(fixed.writable).catch(() => {});
+      out = fixed.readable;
+    }
+    return new Response(out, { status: 206, headers });
   },
 };
