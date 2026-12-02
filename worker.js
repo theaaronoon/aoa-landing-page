@@ -50,8 +50,14 @@ export default {
 
     const headers = new Headers(res.headers);
     headers.set("Accept-Ranges", "bytes");
-    const size = Number(res.headers.get("Content-Length"));
     const rangeHeader = request.headers.get("Range");
+    let size = Number(res.headers.get("Content-Length")) || 0;
+    if (!size) {
+      // Some asset responses arrive without a length; ask for it with a HEAD request.
+      const head = await env.ASSETS.fetch(new Request(request.url, { method: "HEAD" }));
+      size = Number(head.headers.get("Content-Length")) || 0;
+    }
+    headers.set("X-Range-Debug", [rangeHeader || "none", res.headers.get("Content-Length") || "nolen", size, [...res.headers.keys()].join(",")].join(" | "));
     if (!rangeHeader || !size || request.method !== "GET") {
       return new Response(res.body, { status: 200, headers });
     }
