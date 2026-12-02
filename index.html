@@ -73,6 +73,10 @@ h1{font-size:clamp(2.25rem,7vw,4rem);line-height:1.06;letter-spacing:-.03em;font
 .hero p.lead{color:var(--muted);text-wrap:pretty;max-width:36em}
 .video{width:100%;max-width:880px;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000}
 .video iframe,.video video{width:100%;height:100%;border:0;display:block}
+.video{position:relative}.vplay{position:absolute;inset:0;margin:auto;width:84px;height:84px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%}
+.vplay svg{width:100%;height:100%;display:block}.vplay circle{fill:rgba(0,0,0,.58);transition:fill .2s}.vplay:hover circle{fill:rgba(0,0,0,.78)}.vplay path{fill:#fff}.vplay[hidden]{display:none}
+.vplay:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:600px){.vplay{width:64px;height:64px}}
 .video.empty{background:var(--soft);border:1.5px dashed #a1a1a6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:.875rem;color:var(--muted)}
 .video.empty svg{width:48px;height:48px}.video.empty circle{fill:none;stroke:#a1a1a6;stroke-width:1.5}.video.empty path{fill:#a1a1a6}
 .featured{display:flex;flex-direction:column;gap:18px;align-items:center;width:100%;margin-top:28px}
@@ -465,7 +469,8 @@ html[data-theme="dark"] .t-stat{box-shadow:inset 0 0 0 1px var(--line)}
 var CONFIG = {
   PIXEL_ID: "",        // Meta pixel ID, e.g. "123456789012345". Empty = no pixel loaded.
   BOOKING_URL: "https://cal.com/aaron-oon-gn3piy/aoa-consultation", // Cal.com, Calendly or Google appointment link. Empty = WhatsApp booking card.
-  VIDEO_URL: "",       // YouTube embed link (https://www.youtube.com/embed/ID) or an .mp4 file. Empty = a placeholder box shows.
+  VIDEO_URL: "assets/vsl-1.mp4",          // YouTube embed link (https://www.youtube.com/embed/ID) or an .mp4 file. Empty = a placeholder box shows.
+  VIDEO_POSTER: "assets/vsl-1-poster.jpg", // Still image shown before an .mp4 plays. Empty = the video's first frame.
   WHATSAPP: "6583368624",
   WA_MESSAGE: "Hi AOA, I'd like to book my free property plan."
 };
@@ -536,14 +541,22 @@ var CONFIG = {
 
   /* Video */
   if (CONFIG.VIDEO_URL) {
-    var box = $("video"), el;
+    var box = $("video"), el, playBtn = null;
     if (/\.(mp4|webm|mov)(\?|$)/i.test(CONFIG.VIDEO_URL)) {
       el = doc.createElement("video"); el.src = CONFIG.VIDEO_URL; el.controls = true; el.playsInline = true; el.preload = "metadata";
+      if (CONFIG.VIDEO_POSTER) el.poster = CONFIG.VIDEO_POSTER;
+      el.setAttribute("aria-label", "Aaron explains how AOA sells your home");
       el.addEventListener("play", function () { track("VideoPlay", true); }, { once: true });
+      playBtn = doc.createElement("button");
+      playBtn.type = "button"; playBtn.className = "vplay"; playBtn.setAttribute("aria-label", "Play video");
+      playBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path d="M19.5 15.5l14 8.5-14 8.5z"/></svg>';
+      playBtn.addEventListener("click", function () { var p = el.play(); if (p && p.catch) p.catch(function () {}); });
+      el.addEventListener("play", function () { playBtn.hidden = true; });
     } else {
       el = doc.createElement("iframe"); el.src = CONFIG.VIDEO_URL; el.title = "Aaron explains the property plan"; el.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture"; el.allowFullscreen = true; el.loading = "lazy";
     }
     box.textContent = ""; box.classList.remove("empty"); box.appendChild(el);
+    if (playBtn) box.appendChild(playBtn);
   }
 
   /* Reveal on scroll */

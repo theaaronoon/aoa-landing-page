@@ -11,6 +11,8 @@ Settings live at the bottom of index.html, in the CONFIG block:
                the calendar replaces the WhatsApp booking card.
   VIDEO_URL    YouTube embed link (https://www.youtube.com/embed/VIDEO_ID)
                or an .mp4 file. Leave empty and a placeholder box shows.
+               Keep .mp4 files under 25 MB (Cloudflare's per-file limit).
+  VIDEO_POSTER Still image shown before an .mp4 plays.
   WHATSAPP     Number that WhatsApp buttons open (country code, no +).
   WA_MESSAGE   Text pre-filled in the WhatsApp chat.
 
