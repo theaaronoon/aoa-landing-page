@@ -13,6 +13,10 @@ Settings live at the bottom of index.html, in the CONFIG block:
                or an .mp4 file. Leave empty and a placeholder box shows.
                Keep .mp4 files under 25 MB (Cloudflare's per-file limit).
   VIDEO_POSTER Still image shown before an .mp4 plays.
+  VIDEO_AUTOPLAY true = the .mp4 starts playing silently when someone arrives,
+               with a "Tap to watch with sound" button that restarts it with sound.
+               (Browsers never allow a video to start by itself with sound.)
+               When you replace the video, also update its size and ETag in worker.js.
   WHATSAPP     Number that WhatsApp buttons open (country code, no +).
   WA_MESSAGE   Text pre-filled in the WhatsApp chat.
 

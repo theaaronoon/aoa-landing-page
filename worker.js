@@ -5,8 +5,9 @@
 
 // Size of each video, matched to its ETag so a replaced file is never sliced with a stale size.
 // When you replace a video, update its entry or delete it (an unknown file still works, just slower).
+// The ETag is the first 32 hex characters of blake3(base64(file bytes) + extension), as Wrangler computes it.
 const KNOWN_SIZES = {
-  "/assets/vsl-1.mp4": { size: 21670144, etag: '"ddab3bb5ef5e5e4aef5f1a71e31b8978"' },
+  "/assets/vsl-2.mp4": { size: 21582926, etag: '"6b1f3b29d6a837079241e442650ec67d"' },
 };
 
 function parseRange(header, size) {

@@ -115,6 +115,16 @@ html[data-theme="dark"] .theme .moon{opacity:1;transform:none}
 .vplay svg{width:100%;height:100%;display:block}.vplay circle{fill:rgba(0,0,0,.55);transition:fill .2s}.vplay:hover circle{fill:rgba(0,0,0,.75)}.vplay path{fill:#fff}.vplay[hidden]{display:none}
 .vplay:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media (max-width:600px){.vplay{width:64px;height:64px}}
+.vsound{position:absolute;left:50%;top:50%;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 20px 14px 16px;border:0;border-radius:14px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:600 var(--fs-body)/1 var(--sans);white-space:nowrap;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translate(-50%,-50%);animation:vs-pulse 2.6s ease-in-out infinite;transition:background-color .2s ease}
+.vsound:hover{background:rgba(0,0,0,.8)}
+.vsound svg{width:24px;height:24px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vsound .spk{fill:#fff}
+.vsound .wave{animation:vs-wave 1.6s ease-in-out infinite}.vsound .w2{animation-delay:.25s}
+.vsound:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.video video{cursor:pointer}
+@keyframes vs-pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes vs-wave{0%,100%{opacity:.25}50%{opacity:1}}
+@media (max-width:600px){.vsound{padding:11px 16px 11px 13px;font-size:var(--fs-small);gap:8px}.vsound svg{width:20px;height:20px}}
 .video.empty{background:var(--soft);border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:var(--fs-small);color:var(--muted)}
 .video.empty svg{width:48px;height:48px}.video.empty circle{fill:none;stroke:currentColor;stroke-width:1.5}.video.empty path{fill:currentColor}
 .featured{display:flex;flex-direction:column;gap:16px;align-items:center;width:100%;margin-top:24px}
@@ -307,6 +317,7 @@ html.seen .preloader{display:none!important}
   html{scroll-behavior:auto}
   body,.btn,.review,.top{transition:none}.btn:active,.review:active,.review:hover{transform:none}
   .btn .lbl>span,.btn .ico svg,.theme svg,.nav a::after{transition:none}
+  .vsound,.vsound .wave{animation:none}
   .tile,.tile.v img,.tile.v video,.tile .play,.t-stat .follow .arr{transition:none}.tile:active{transform:none}.tile.v:hover img,.tile.v:hover video{transform:none}
   .marquee.moving .rail{animation:none}
   .js .reveal{opacity:1;transform:none;transition:none}
@@ -494,8 +505,9 @@ html.js:not(.seen){--pl:.75s}
 var CONFIG = {
   PIXEL_ID: "1669203941366256",        // Meta pixel ID, e.g. "123456789012345". Empty = no pixel loaded.
   BOOKING_URL: "https://cal.com/aaron-oon-gn3piy/aoa-consultation", // Cal.com, Calendly or Google appointment link. Empty = WhatsApp booking card.
-  VIDEO_URL: "assets/vsl-1.mp4",          // YouTube embed link (https://www.youtube.com/embed/ID) or an .mp4 file. Empty = a placeholder box shows.
-  VIDEO_POSTER: "assets/vsl-1-poster.jpg", // Still image shown before an .mp4 plays. Empty = the video's first frame.
+  VIDEO_URL: "assets/vsl-2.mp4",          // YouTube embed link (https://www.youtube.com/embed/ID) or an .mp4 file. Empty = a placeholder box shows.
+  VIDEO_POSTER: "assets/vsl-2-poster.jpg", // Still image shown before an .mp4 plays. Empty = the video's first frame.
+  VIDEO_AUTOPLAY: true,                    // true = an .mp4 starts playing silently on arrival, with a button to watch with sound.
   WHATSAPP: "6591427888",
   WA_MESSAGE: "Hi AOA, I'd like to book my free property plan."
 };
@@ -607,24 +619,66 @@ var CONFIG = {
     }
   }
 
-  /* Video */
+  /* Video. Browsers only allow a video to start by itself when it is silent, so the VSL starts muted
+     with a "watch with sound" button; tapping it (or the video) plays it from the start with sound. */
   if (CONFIG.VIDEO_URL) {
-    var box = $("video"), el, playBtn = null;
+    var box = $("video"), el, playBtn = null, soundBtn = null;
     if (/\.(mp4|webm|mov)(\?|$)/i.test(CONFIG.VIDEO_URL)) {
-      el = doc.createElement("video"); el.src = CONFIG.VIDEO_URL; el.controls = true; el.playsInline = true; el.preload = "metadata";
+      el = doc.createElement("video"); el.src = CONFIG.VIDEO_URL; el.playsInline = true;
       if (CONFIG.VIDEO_POSTER) el.poster = CONFIG.VIDEO_POSTER;
       el.setAttribute("aria-label", "Aaron explains how AOA sells your home");
-      el.addEventListener("play", function () { track("VideoPlay", true); }, { once: true });
+      var started = false;
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var saver = navigator.connection && navigator.connection.saveData;
+      var auto = CONFIG.VIDEO_AUTOPLAY && !calm && !saver;
+
       playBtn = doc.createElement("button");
       playBtn.type = "button"; playBtn.className = "vplay"; playBtn.setAttribute("aria-label", "Play video");
       playBtn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path d="M19.5 15.5l14 8.5-14 8.5z"/></svg>';
-      playBtn.addEventListener("click", function () { var p = el.play(); if (p && p.catch) p.catch(function () {}); });
-      el.addEventListener("play", function () { playBtn.hidden = true; });
+
+      soundBtn = doc.createElement("button");
+      soundBtn.type = "button"; soundBtn.className = "vsound"; soundBtn.hidden = true;
+      soundBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="wave w1" d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path class="wave w2" d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></svg><span>Tap to watch with sound</span>';
+
+      var withSound = function () {
+        if (started) return;
+        started = true;
+        soundBtn.hidden = true; playBtn.hidden = true;
+        if (auto) el.currentTime = 0;
+        el.muted = false; el.controls = true;
+        var p = el.play(); if (p && p.catch) p.catch(function () {});
+        track("VideoPlay", true, { start: auto ? "sound_on" : "play_button" });
+      };
+      playBtn.addEventListener("click", withSound);
+      soundBtn.addEventListener("click", withSound);
+
+      if (auto) {
+        el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.autoplay = true; el.preload = "auto";
+        playBtn.hidden = true;
+        el.addEventListener("click", function () { if (!started) withSound(); });
+        var tryPlay = function () {
+          var p = el.play();
+          if (p && p.then) p.then(function () { if (!started) soundBtn.hidden = false; })
+            .catch(function () { if (!started) { soundBtn.hidden = true; playBtn.hidden = false; } });
+        };
+        tryPlay();
+        /* The silent preview pauses when it scrolls out of view and picks up again when it comes back */
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (entries) {
+            if (started) return;
+            if (entries[0].isIntersecting) { if (el.paused && !el.ended) tryPlay(); } else el.pause();
+          }, { threshold: 0.25 }).observe(box);
+        }
+      } else {
+        el.controls = true; el.preload = "metadata";
+        el.addEventListener("play", function () { if (!started) { started = true; playBtn.hidden = true; track("VideoPlay", true, { start: "controls" }); } });
+      }
     } else {
       el = doc.createElement("iframe"); el.src = CONFIG.VIDEO_URL; el.title = "Aaron explains the property plan"; el.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture"; el.allowFullscreen = true; el.loading = "lazy";
     }
     box.textContent = ""; box.classList.remove("empty"); box.appendChild(el);
     if (playBtn) box.appendChild(playBtn);
+    if (soundBtn) box.appendChild(soundBtn);
   }
 
   /* Reveal on scroll */
