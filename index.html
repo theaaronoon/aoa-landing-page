@@ -58,6 +58,7 @@ h1,h2{font-family:var(--serif);font-weight:700;text-wrap:balance}
 h1{font-size:var(--fs-display);line-height:1.06;letter-spacing:-.03em}
 h2{font-size:var(--fs-title);line-height:1.1;letter-spacing:-.025em;scroll-margin-top:96px}
 h3{font-size:var(--fs-body);font-weight:600;letter-spacing:-.01em}
+#aaron{scroll-margin-top:100px}
 .muted{color:var(--muted)}
 .small{font-size:var(--fs-small)}
 
@@ -85,7 +86,7 @@ h3{font-size:var(--fs-body);font-weight:600;letter-spacing:-.01em}
 .bar{max-width:var(--wrap);margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:28px}
 .logo{display:inline-flex;align-items:center;min-height:44px;line-height:0;flex:none}
 .logo img{height:52px;width:auto}
-.nav{display:flex;gap:28px;margin-left:auto}
+.nav{display:flex;gap:26px;margin-left:auto}
 .nav a{position:relative;color:var(--muted);font-size:var(--fs-small);font-weight:500;text-decoration:none;padding:10px 0;transition:color .2s ease}
 .nav a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.65,0,.15,1)}
 .nav a:hover{color:var(--ink)}.nav a:hover::after{transform:scaleX(1);transform-origin:left}
@@ -96,7 +97,7 @@ h3{font-size:var(--fs-body);font-weight:600;letter-spacing:-.01em}
 .theme .moon{opacity:0;transform:rotate(-90deg) scale(.6)}
 html[data-theme="dark"] .theme .sun{opacity:0;transform:rotate(90deg) scale(.6)}
 html[data-theme="dark"] .theme .moon{opacity:1;transform:none}
-@media (max-width:759px){.nav{display:none}.actions{margin-left:auto}.bar{padding:10px 20px;gap:16px}.logo img{height:44px}}
+@media (max-width:899px){.nav{display:none}.actions{margin-left:auto}.bar{padding:10px 20px;gap:16px}.logo img{height:44px}}
 
 /* Hero */
 .hero{padding:40px 0 96px;text-align:center}
@@ -328,10 +329,11 @@ html.js:not(.seen){--pl:.75s}
   <div class="bar">
     <a class="logo" href="#top" aria-label="AOA Real Estate, back to top"><img src="assets/aoa-logo.svg" alt="AOA Real Estate" width="326" height="201"></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#plan">Your plan</a>
-      <a href="#videos">Videos</a>
+      <a href="#aaron">About Aaron</a>
+      <a href="#plan">What you get</a>
+      <a href="#videos">Home tours</a>
       <a href="#reviews">Reviews</a>
-      <a href="#faq">Questions</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <div class="actions">
       <button class="theme" type="button" id="theme-toggle" aria-label="Switch to light mode">
@@ -372,7 +374,7 @@ html.js:not(.seen){--pl:.75s}
       <a class="btn" data-wa="book" href="https://wa.me/6591427888?text=Hi%20AOA%2C%20I%27d%20like%20to%20book%20my%20free%20property%20plan." rel="noopener">Book on WhatsApp</a>
     </div>
     <p class="alt" id="book-alt" hidden>No slot that works? <a data-wa="alt" href="https://wa.me/6591427888" rel="noopener">WhatsApp the team</a></p>
-    <div class="host reveal">
+    <div class="host reveal" id="aaron">
       <div class="host-photo"><img src="assets/aaron.jpg" alt="Aaron Oon" width="688" height="1080" loading="lazy"></div>
       <div>
         <h3 id="about">Aaron Oon</h3>
