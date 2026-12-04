@@ -204,7 +204,7 @@ dialog.lightbox.reelbox{width:min(92vw,400px);background:#000}
 .reelbox .reel-out{display:block;padding:14px 16px;background:var(--surface);color:var(--ink);font-weight:600;text-align:center;text-decoration:none}
 .reelbox .reel-out:hover{text-decoration:underline}
 
-/* Reviews: a belt that keeps moving, pauses on hover, and can be dragged */
+/* Reviews: a belt that keeps moving (also under the cursor) and can be dragged */
 .stars{display:block;width:120px;height:24px;margin-top:16px;fill:var(--star)}
 .marquee{margin-top:40px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .marquee::-webkit-scrollbar{display:none}
@@ -214,7 +214,6 @@ dialog.lightbox.reelbox{width:min(92vw,400px);background:#000}
 .marquee.moving.dragging{cursor:grabbing}
 .marquee.moving .rail{animation:aoa-belt var(--belt-dur,200s) linear infinite;will-change:transform}
 .marquee.moving.paused .rail{animation-play-state:paused}
-@media (hover:hover){.marquee.moving:hover .rail{animation-play-state:paused}}
 @keyframes aoa-belt{to{transform:translateX(-50%)}}
 .review{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;aspect-ratio:5/4;padding:0;border:0;background:#fff;border-radius:16px;overflow:hidden;cursor:zoom-in;transition:transform 200ms cubic-bezier(.2,.8,.2,1),box-shadow 200ms ease}
 .marquee.dragging .review{cursor:grabbing}
