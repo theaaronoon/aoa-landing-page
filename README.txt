@@ -28,4 +28,20 @@ Pixel events sent once PIXEL_ID is set:
   ReviewOpen     (custom) when a review is opened full size
   VideoPlay      (custom) when an .mp4 video starts
 
+The browser sends Schedule and Lead with an event ID that the server copy below reuses, so Meta
+counts each booking once.
+
+Booking tracking from the server (works even when a browser blocks the pixel)
+  Cal.com calls https://aoarealestate.com/api/cal-booking for every new booking. worker.js checks
+  the call is genuine and sends Lead and Schedule to Meta through the Conversions API, with the
+  visitor's Meta click ID (passed into the booking by the page) and hashed phone, email and name.
+  Setup:
+    1. Events Manager > AOA Real Estate dataset > Settings > Conversions API > Generate access token.
+    2. Cloudflare > Workers & Pages > aoa-landing-page > Settings > Variables and Secrets, add two
+       secrets: META_CAPI_TOKEN (the token) and CAL_WEBHOOK_SECRET (any long random string).
+    3. Cal.com > the consultation event type > Webhooks > New: subscriber URL
+       https://aoarealestate.com/api/cal-booking, trigger "Booking created", secret = the same
+       string as CAL_WEBHOOK_SECRET.
+  Check: https://aoarealestate.com/api/cal-booking shows "ready": true once both secrets are set.
+
 Your photo is assets/aaron.jpg. Replace that file to change it.

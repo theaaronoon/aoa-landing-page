@@ -3,12 +3,13 @@
   // "name" must match the Worker's name in the Cloudflare dashboard.
   "name": "aoa-landing-page",
   "compatibility_date": "2026-11-01",
-  // worker.js only runs for video files, so viewers can skip around in the VSL.
+  // worker.js runs only for video files (so viewers can skip around in the VSL) and for /api/*,
+  // where Cal.com reports new bookings so they can be sent on to Meta (see worker.js).
   "main": "worker.js",
   "assets": {
     "directory": "./",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/assets/*.mp4"]
+    "run_worker_first": ["/assets/*.mp4", "/api/*"]
   }
 }

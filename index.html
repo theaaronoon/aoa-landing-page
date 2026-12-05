@@ -517,9 +517,10 @@ var CONFIG = {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.classList.add("js");
   function $(id) { return doc.getElementById(id); }
-  function track(name, custom, data) {
+  function track(name, custom, data, eventId) {
     if (typeof window.fbq !== "function") return;
-    window.fbq(custom ? "trackCustom" : "track", name, data || {});
+    if (eventId) window.fbq(custom ? "trackCustom" : "track", name, data || {}, { eventID: eventId });
+    else window.fbq(custom ? "trackCustom" : "track", name, data || {});
   }
 
   /* Buttons: a label that rolls up on hover and an arrow that slides through */
@@ -565,6 +566,21 @@ var CONFIG = {
     setTimeout(drop, 2500);
   }
 
+  /* Booking tracking IDs. They travel with a booking to Cal.com, so the server can report it to Meta
+     even when this browser blocks the pixel (see /api/cal-booking in worker.js). FBC is the click ID
+     from a Meta ad and FBP is this browser's ID; the pixel reuses both cookies. LEAD_ID is shared by
+     the browser and server copies of the booking event so Meta counts it once. */
+  function getCookie(n) { var m = doc.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; }
+  function setCookie(n, v) { try { doc.cookie = n + "=" + v + "; path=/; max-age=7776000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); } catch (e) {} }
+  var LEAD_ID = "aoa." + Date.now().toString(36) + "." + Math.random().toString(36).slice(2, 10);
+  var FBC = getCookie("_fbc"), FBP = getCookie("_fbp");
+  var fbclid = (location.search.match(/[?&]fbclid=([^&#]+)/) || [])[1];
+  if (fbclid) {
+    try { fbclid = decodeURIComponent(fbclid); } catch (e) {}
+    if (FBC.split(".").slice(3).join(".") !== fbclid) { FBC = "fb.1." + Date.now() + "." + fbclid; setCookie("_fbc", FBC); }
+  }
+  if (!FBP) { FBP = "fb.1." + Date.now() + "." + Math.floor(1e9 + Math.random() * 9e9); setCookie("_fbp", FBP); }
+
   /* Meta pixel */
   if (CONFIG.PIXEL_ID) {
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, doc, "script", "https://connect.facebook.net/en_US/fbevents.js");
@@ -585,13 +601,17 @@ var CONFIG = {
   /* Booking calendar, when a link is set */
   if (CONFIG.BOOKING_URL) {
     var embed = $("book-embed"), booked = false;
-    function onBooked() { if (booked) return; booked = true; track("Schedule"); track("Lead"); }
+    function onBooked() { if (booked) return; booked = true; track("Schedule", false, null, LEAD_ID); track("Lead", false, null, LEAD_ID); }
+    // Stored on the Cal.com booking (not shown to the person booking) and sent back to /api/cal-booking.
+    var calMeta = { "metadata[eid]": LEAD_ID, "metadata[fbp]": FBP, "metadata[ua]": String(navigator.userAgent || "").slice(0, 400), "metadata[page]": location.origin + location.pathname };
+    if (FBC) calMeta["metadata[fbc]"] = FBC;
     function fallback() {
       if (embed.querySelector("iframe")) return;
       embed.textContent = "";
       var box = doc.createElement("div"); box.className = "book-card";
       box.innerHTML = '<h3>Pick a time that suits you</h3><p class="muted">Choose a 60-minute slot on our booking calendar.</p>';
-      var a = doc.createElement("a"); a.className = "btn"; a.href = CONFIG.BOOKING_URL; a.rel = "noopener"; a.textContent = "Open the booking calendar";
+      var a = doc.createElement("a"); a.className = "btn"; a.rel = "noopener"; a.textContent = "Open the booking calendar";
+      a.href = CONFIG.BOOKING_URL + (CONFIG.BOOKING_URL.indexOf("?") < 0 ? "?" : "&") + Object.keys(calMeta).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(calMeta[k]); }).join("&");
       a.addEventListener("click", function () { track("BookCalendarOpen", true); });
       decorate(a); box.appendChild(a); embed.appendChild(box);
     }
@@ -602,7 +622,7 @@ var CONFIG = {
       embed.innerHTML = '<div id="cal-inline" style="width:100%;min-height:640px"></div>';
       (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document; C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; var sc = d.createElement("script"); sc.src = A; sc.onerror = fallback; d.head.appendChild(sc); cal.loaded = true; } if (ar[0] === L) { var api = function () { p(api, arguments); }; var namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
       window.Cal("init", "aoa", { origin: "https://cal.com" });
-      window.Cal.ns.aoa("inline", { elementOrSelector: "#cal-inline", calLink: cal[1], config: { layout: "month_view", theme: calTheme } });
+      window.Cal.ns.aoa("inline", { elementOrSelector: "#cal-inline", calLink: cal[1], config: Object.assign({ layout: "month_view", theme: calTheme }, calMeta) });
       window.Cal.ns.aoa("ui", { theme: calTheme, hideEventTypeDetails: false, layout: "month_view", cssVarsPerTheme: { light: { "cal-brand": "#141414" }, dark: { "cal-brand": "#ffffff" } }, styles: { branding: { brandColor: "#141414", darkBrandColor: "#ffffff" } } });
       window.Cal.ns.aoa("on", { action: "bookingSuccessfulV2", callback: onBooked });
       window.Cal.ns.aoa("on", { action: "bookingSuccessful", callback: onBooked });
