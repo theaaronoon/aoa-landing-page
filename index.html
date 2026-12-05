@@ -62,32 +62,27 @@ h3{font-size:var(--fs-body);font-weight:600;letter-spacing:-.01em}
 .muted{color:var(--muted)}
 .small{font-size:var(--fs-small)}
 
-/* Buttons: liquid arrow. The pill and the arrow circle share one gooey layer (the #goo filter).
-   At rest they are fused and the arrow points up-right; on hover the circle pulls away, the join
-   stretches and snaps, and the arrow turns to point right. On touch screens this plays once when
-   the button comes into view. */
-.btn{--h:54px;--g:10px;--t:calc(var(--h) * .32 + var(--g));--spring:cubic-bezier(.6,-.05,.25,1.3);
-  position:relative;display:inline-flex;align-items:center;gap:14px;max-width:100%;min-height:var(--h);padding:0 24px;border:0;border-radius:999px;background:var(--btn-bg);color:var(--btn-fg);font:600 var(--fs-body)/1.25 var(--sans);letter-spacing:-.005em;text-decoration:none;cursor:pointer;isolation:isolate;-webkit-tap-highlight-color:transparent;
-  transition:transform .12s ease-out}
+/* Buttons: liquid arrow. The script draws the pill, the arrow circle and the liquid neck between
+   them as one SVG behind the label. At rest the circle sits fused to the pill with a soft waist and
+   the arrow points up-right. On hover a spring pulls the circle away: the waist pinches into a V,
+   snaps, and the arrow turns right. Touch screens play it once when the button is fully on screen.
+   Without the script the button is a plain pill. */
+.btn{--h:54px;position:relative;display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:var(--h);padding:0 26px;border:0;border-radius:999px;background:var(--btn-bg);color:var(--btn-fg);font:500 var(--fs-body)/1.25 var(--sans);letter-spacing:-.005em;text-decoration:none;cursor:pointer;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out}
 .btn:hover{color:var(--btn-fg)}
 .btn:active{transform:scale(.97)}
-.btn .goo{position:absolute;inset:0;z-index:-1;-webkit-filter:url(#goo);filter:url(#goo);pointer-events:none}
-.btn .goo i{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--btn-bg);transition:transform .75s var(--spring)}
-.btn .goo .pill{left:0;right:calc(var(--h) + var(--g))}
-.btn .goo .dot{right:0;width:var(--h)}
-.btn .lbl{min-width:0;padding:0 24px;transition:transform .75s var(--spring)}
-.btn .ico{display:grid;place-items:center;flex:none;width:var(--h);height:var(--h);transition:transform .75s var(--spring)}
-.btn .ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-45deg);transition:transform .75s var(--spring)}
-.btn .pill,.btn .lbl{transform:translateX(calc(var(--t) / 2))}
-.btn .dot,.btn .ico{transform:translateX(calc(var(--t) / -2))}
-.btn.split :is(.pill,.lbl,.dot,.ico),.btn.split .ico svg,.btn:focus-visible :is(.pill,.lbl,.dot,.ico),.btn:focus-visible .ico svg{transform:none}
-@media (hover:hover){.btn:hover :is(.pill,.lbl,.dot,.ico),.btn:hover .ico svg{transform:none}}
-.btn.sm{--h:42px;--g:8px;gap:10px;padding:0 16px;font-size:var(--fs-small)}
-.btn.sm .lbl{padding:0 16px;white-space:nowrap}
-.btn.sm .ico svg{width:13px;height:13px}
-.btn.liquid,.btn.liquid.sm{gap:var(--g);padding:0;background:none}
-@media (max-width:599px){.btn.sm{--h:38px;--g:9px}.btn.sm .lbl{padding:0 13px}}
-@media (max-width:399px){.btn{--h:50px;--g:8px}.btn .lbl{padding:0 19px}.btn.sm{--h:36px;--g:9px}.btn.sm .lbl{padding:0 11px}}
+.btn.sm{--h:42px;padding:0 18px;font-size:var(--fs-small)}
+/* The box is as wide as the split state. The negative margin keeps the resting shape centred and
+   gives the circle room to travel on hover. */
+.btn.liquid{justify-content:flex-start;height:var(--h);min-height:0;padding:0 calc(var(--h) * 1.17) 0 0;margin-right:calc(var(--h) * -.32);background:none}
+.btn.liquid.sm{margin-right:0}
+.btn .lq{position:absolute;left:0;top:0;z-index:-1;width:100%;height:100%;overflow:visible;color:var(--btn-bg);pointer-events:none}
+.btn .lq path{fill:currentColor}
+.btn .lbl{padding:0 calc(var(--h) * .42) 0 calc(var(--h) * .5);white-space:nowrap}
+.btn .ico{position:absolute;left:0;top:0;display:grid;place-items:center;width:var(--h);height:var(--h)}
+.btn .ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-45deg)}
+.btn.sm .ico svg{width:15px;height:15px}
+@media (max-width:599px){.btn.sm{--h:38px}}
+@media (max-width:399px){.btn{--h:50px}.btn.sm{--h:36px}}
 
 /* Header: logo on the left, menu on the right, stays on screen */
 .top{position:sticky;top:0;z-index:50;transition:background-color .3s ease,box-shadow .3s ease,-webkit-backdrop-filter .3s ease,backdrop-filter .3s ease}
@@ -328,7 +323,7 @@ html.seen .preloader{display:none!important}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   body,.btn,.review,.top{transition:none}.btn:active,.review:active,.review:hover{transform:none}
-  .btn .goo i,.btn .lbl,.btn .ico,.btn .ico svg,.theme svg,.nav a::after{transition:none}
+  .theme svg,.nav a::after{transition:none}
   .vsound,.vsound .wave{animation:none}
   .tile,.tile.v img,.tile.v video,.tile .play,.t-stat .follow .arr{transition:none}.tile:active{transform:none}.tile.v:hover img,.tile.v:hover video{transform:none}
   .marquee.moving .rail{animation:none}
@@ -537,32 +532,131 @@ var CONFIG = {
     else window.fbq(custom ? "trackCustom" : "track", name, data || {});
   }
 
-  /* Buttons: liquid arrow. One shared SVG filter melts the pill and the arrow circle together. */
+  /* Buttons: liquid arrow. Each button gets an SVG behind its label holding the pill, the arrow
+     circle and the liquid neck between them. A spring moves the circle and the shape is redrawn
+     every frame. Distances are in r, half the button height. C1 is the pill's right end, C2 the circle. */
   var ARROW = '<svg viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg>';
-  var gooDefs = doc.createElement("div");
-  gooDefs.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="goo" x="-20%" y="-50%" width="140%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="over"/></filter></svg>';
-  doc.body.appendChild(gooDefs.firstChild);
-  /* No hover on touch screens, so the circle pulls away once the button is fully on screen. */
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var LQ = {
+    REST: 1.7,   /* C1 to C2 at rest: the circle overlaps the pill end by 0.3r */
+    FINAL: 2.34, /* when split: a 0.34r gap */
+    SNAP: 2.33,  /* the neck breaks here on the way out */
+    JOIN: 2.06,  /* and re-forms here on the way back */
+    W0: 0.84,    /* neck half-width at rest */
+    T0: 89,      /* where the neck meets each circle at rest, in degrees from the centre line */
+    T1: 46,      /* and just before it snaps */
+    TIP: 0.13    /* seconds for the snapped tips to pull back in */
+  };
+  function n2(n) { return Math.round(n * 100) / 100; }
+  function liquidPaths(pillW, h, d, bridge, tips) {
+    var r = h / 2, x1 = pillW - r, x2 = x1 + d, out = [];
+    out.push("M" + r + " 0H" + n2(x1) + "A" + r + " " + r + " 0 0 1 " + n2(x1) + " " + h + "H" + r + "A" + r + " " + r + " 0 0 1 " + r + " 0Z");
+    out.push("M" + n2(x2 - r) + " " + r + "A" + r + " " + r + " 0 1 0 " + n2(x2 + r) + " " + r + "A" + r + " " + r + " 0 1 0 " + n2(x2 - r) + " " + r + "Z");
+    if (bridge > 0) {
+      var s = Math.min(1, Math.max(0, (d / r - LQ.REST) / (LQ.SNAP - LQ.REST)));
+      var w = r * (LQ.W0 * Math.pow(1 - s, 1.1) + 0.015) * bridge;
+      var th = (LQ.T0 - (LQ.T0 - LQ.T1) * s) * (0.35 + 0.65 * bridge) * Math.PI / 180;
+      var sn = Math.sin(th), cs = Math.cos(th);
+      if (w > r * sn) w = r * sn;
+      var xm = (x1 + x2) / 2, ax = x1 + r * cs, bx = x2 - r * cs;
+      var span = xm - ax, k1 = span * (0.7 - 0.45 * s), k2 = span * 0.5 * Math.pow(1 - s, 0.7);
+      var yT = r - r * sn, yB = r + r * sn;
+      out.push("M" + n2(ax) + " " + n2(yT) +
+        "C" + n2(ax + k1 * sn) + " " + n2(yT + k1 * cs) + " " + n2(xm - k2) + " " + n2(r - w) + " " + n2(xm) + " " + n2(r - w) +
+        "C" + n2(xm + k2) + " " + n2(r - w) + " " + n2(bx - k1 * sn) + " " + n2(yT + k1 * cs) + " " + n2(bx) + " " + n2(yT) +
+        "L" + n2(bx) + " " + n2(yB) +
+        "C" + n2(bx - k1 * sn) + " " + n2(yB - k1 * cs) + " " + n2(xm + k2) + " " + n2(r + w) + " " + n2(xm) + " " + n2(r + w) +
+        "C" + n2(xm - k2) + " " + n2(r + w) + " " + n2(ax + k1 * sn) + " " + n2(yB - k1 * cs) + " " + n2(ax) + " " + n2(yB) + "Z");
+    } else out.push("");
+    [-1, 1].forEach(function (side) {
+      if (!tips) { out.push(""); return; }
+      var e = Math.min(1, tips.t / LQ.TIP), len = r * tips.len * (1 - e) * (1 - e);
+      if (len < 0.3) { out.push(""); return; }
+      var a = 36 * (1 - 0.5 * e) * Math.PI / 180, sn2 = Math.sin(a), cs2 = Math.cos(a);
+      var cx = side < 0 ? x1 : x2, dir = -side, px = cx + dir * r * cs2, tx = cx + dir * (r + len), kk = (tx - px) * dir * 0.6;
+      out.push("M" + n2(px) + " " + n2(r - r * sn2) +
+        "C" + n2(px + dir * kk * sn2) + " " + n2(r - r * sn2 + kk * cs2) + " " + n2(tx - dir * len * 0.35) + " " + n2(r - 0.6) + " " + n2(tx) + " " + r +
+        "C" + n2(tx - dir * len * 0.35) + " " + n2(r + 0.6) + " " + n2(px + dir * kk * sn2) + " " + n2(r + r * sn2 - kk * cs2) + " " + n2(px) + " " + n2(r + r * sn2) + "Z");
+    });
+    return out;
+  }
+  function Liquid(a) {
+    var t = a.textContent.trim(); a.textContent = "";
+    var svg = doc.createElementNS(SVGNS, "svg"), k;
+    svg.setAttribute("class", "lq"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
+    this.paths = [];
+    for (k = 0; k < 5; k++) { this.paths.push(svg.appendChild(doc.createElementNS(SVGNS, "path"))); }
+    var l = doc.createElement("span"); l.className = "lbl"; l.textContent = t;
+    var i = doc.createElement("span"); i.className = "ico"; i.setAttribute("aria-hidden", "true"); i.innerHTML = ARROW;
+    a.appendChild(svg); a.appendChild(l); a.appendChild(i); a.classList.add("liquid");
+    this.a = a; this.lbl = l; this.ico = i; this.arrow = i.firstChild;
+    this.p = 0; this.v = 0; this.goal = 0; this.joined = true; this.bridge = 1; this.tips = null; this.raf = 0; this.last = 0;
+  }
+  Liquid.prototype.measure = function () {
+    this.h = this.a.offsetHeight; this.w = this.lbl.offsetWidth; this.draw();
+  };
+  Liquid.prototype.draw = function () {
+    if (!this.h || !this.w) return;
+    var r = this.h / 2, d = r * (LQ.REST + (LQ.FINAL - LQ.REST) * this.p);
+    var ds = liquidPaths(this.w, this.h, d, this.joined ? this.bridge : 0, this.tips);
+    for (var k = 0; k < 5; k++) this.paths[k].setAttribute("d", ds[k]);
+    var turn = Math.min(1, Math.max(0, this.p * 1.8));
+    this.ico.style.transform = "translateX(" + n2(this.w - this.h + d) + "px)";
+    this.arrow.style.transform = "rotate(" + n2(-45 * (1 - turn)) + "deg)";
+  };
+  Liquid.prototype.to = function (goal) {
+    if (this.goal === goal) return;
+    this.goal = goal;
+    if (reduce) { this.p = goal; this.joined = !goal; this.bridge = 1; this.tips = null; this.draw(); return; }
+    if (!this.raf) { var self = this; this.last = 0; this.raf = requestAnimationFrame(function (t) { self.tick(t); }); }
+  };
+  Liquid.prototype.tick = function (now) {
+    var self = this, dt = this.last ? Math.min(0.034, (now - this.last) / 1000) : 1 / 60, k, step = dt / 4;
+    this.last = now;
+    for (k = 0; k < 4; k++) { this.v += (250 * (this.goal - this.p) - 19 * this.v) * step; this.p += this.v * step; }
+    var dr = LQ.REST + (LQ.FINAL - LQ.REST) * this.p;
+    if (this.joined && dr > LQ.SNAP) { this.joined = false; this.tips = { t: 0, len: dr / 2 - 1 + 0.04 }; }
+    else if (!this.joined && dr < LQ.JOIN) { this.joined = true; this.bridge = 0; this.tips = null; }
+    if (this.joined && this.bridge < 1) this.bridge = Math.min(1, this.bridge + dt / 0.09);
+    if (this.tips && (this.tips.t += dt) > LQ.TIP) this.tips = null;
+    if (Math.abs(this.goal - this.p) < 0.002 && Math.abs(this.v) < 0.02 && !this.tips && (!this.joined || this.bridge === 1)) {
+      this.p = this.goal; this.v = 0; this.raf = 0; this.draw(); return;
+    }
+    this.draw();
+    this.raf = requestAnimationFrame(function (t) { self.tick(t); });
+  };
+  /* Mouse: split on hover, re-join on leave. Touch screens have no hover, so the circle pulls away
+     once the button is fully on screen (after the preloader on a first visit). */
   var canHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
   var readyAt = root.classList.contains("seen") ? 900 : 2300;
+  var liquids = [];
+  var sizeRO = "ResizeObserver" in window ? new ResizeObserver(function (entries) {
+    entries.forEach(function (e) { if (e.target._lq) e.target._lq.measure(); });
+  }) : null;
   var splitIO = !canHover && "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;
       splitIO.unobserve(e.target);
-      var wait = reduce ? 0 : Math.max(500, readyAt - (window.performance ? performance.now() : 0));
-      setTimeout(function () { e.target.classList.add("split"); }, wait);
+      var wait = reduce ? 0 : Math.max(400, readyAt - (window.performance ? performance.now() : 0));
+      setTimeout(function () { e.target._lq.to(1); }, wait);
     });
   }, { threshold: 0.9 }) : null;
   function decorate(a) {
-    if (a.querySelector(".lbl")) return;
-    var t = a.textContent.trim(); a.textContent = "";
-    var g = doc.createElement("span"); g.className = "goo"; g.setAttribute("aria-hidden", "true");
-    g.innerHTML = '<i class="pill"></i><i class="dot"></i>';
-    var l = doc.createElement("span"); l.className = "lbl"; l.textContent = t;
-    var i = doc.createElement("span"); i.className = "ico"; i.setAttribute("aria-hidden", "true"); i.innerHTML = ARROW;
-    a.appendChild(g); a.appendChild(l); a.appendChild(i); a.classList.add("liquid");
-    if (splitIO) splitIO.observe(a);
+    if (a._lq) return;
+    var lq = a._lq = new Liquid(a);
+    a.querySelector(".lbl")._lq = lq;
+    liquids.push(lq);
+    if (sizeRO) sizeRO.observe(a.querySelector(".lbl"));
+    requestAnimationFrame(function () { lq.measure(); });
+    if (canHover) {
+      a.addEventListener("mouseenter", function () { lq.to(1); });
+      a.addEventListener("mouseleave", function () { if (doc.activeElement !== a) lq.to(0); });
+    } else if (splitIO) splitIO.observe(a);
+    else lq.to(1);
+    a.addEventListener("focus", function () { if (!a.matches || a.matches(":focus-visible")) lq.to(1); });
+    a.addEventListener("blur", function () { if (canHover && !a.matches(":hover")) lq.to(0); });
   }
+  if (!sizeRO) window.addEventListener("resize", function () { liquids.forEach(function (lq) { lq.measure(); }); });
   Array.prototype.forEach.call(doc.querySelectorAll(".btn"), decorate);
 
   /* Header: picks up a background once the page scrolls */
