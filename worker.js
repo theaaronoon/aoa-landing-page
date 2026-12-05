@@ -80,15 +80,39 @@ async function userDataFromBooking(p) {
   return ud;
 }
 
+// Checks the Meta token without sending any event: an empty batch is refused either way, but a bad
+// token is refused with error code 190 (or 102, or 10/200 for a token without permission for this
+// dataset), while a good one gets a complaint about the empty batch instead (code 100).
+async function checkMetaToken(token) {
+  const res = await fetch(META_EVENTS_URL + "?access_token=" + encodeURIComponent(token), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: [] }),
+  });
+  let err = {};
+  try { err = (await res.json()).error || {}; } catch (e) {}
+  const tokenOk = res.ok || (err.code != null && ![190, 102, 10, 200].includes(err.code));
+  return { tokenOk, status: res.status, code: err.code || null, message: err.message || null };
+}
+
 async function handleCalBooking(request, env) {
-  const ready = Boolean(env.META_CAPI_TOKEN && env.CAL_WEBHOOK_SECRET);
-  if (request.method === "GET") return Response.json({ ok: true, ready });
+  const token = String(env.META_CAPI_TOKEN || "").trim(); // ignore stray spaces or line breaks from pasting
+  const ready = Boolean(token && env.CAL_WEBHOOK_SECRET);
+  if (request.method === "GET") {
+    const out = { ok: true, ready };
+    if (ready && new URL(request.url).searchParams.get("check") === "meta") out.meta = await checkMetaToken(token);
+    return Response.json(out);
+  }
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  if (!ready) return Response.json({ ok: false, error: "META_CAPI_TOKEN or CAL_WEBHOOK_SECRET is not set" }, { status: 503 });
+  if (!ready) {
+    console.log("cal-booking not ready: a secret is missing");
+    return Response.json({ ok: false, error: "META_CAPI_TOKEN or CAL_WEBHOOK_SECRET is not set" }, { status: 503 });
+  }
 
   const raw = await request.arrayBuffer();
   const given = (request.headers.get("x-cal-signature-256") || "").trim().toLowerCase();
   if (!sameText(given, await hmacHex(env.CAL_WEBHOOK_SECRET, raw))) {
+    console.log("cal-booking bad signature");
     return Response.json({ ok: false, error: "bad signature" }, { status: 401 });
   }
 
@@ -97,7 +121,12 @@ async function handleCalBooking(request, env) {
     return Response.json({ ok: false, error: "not JSON" }, { status: 400 });
   }
   const trigger = body.triggerEvent;
-  if (trigger === "PING") return Response.json({ ok: true, ping: true });
+  console.log("cal-booking received", trigger, (body.payload && body.payload.uid) || "");
+  if (trigger === "PING") {
+    // Cal.com's "Ping test" button: also confirms Meta accepts the token, so a bad token shows as a failed ping.
+    const meta = await checkMetaToken(token);
+    return Response.json({ ok: meta.tokenOk, ping: true, meta }, { status: meta.tokenOk ? 200 : 502 });
+  }
   if (trigger !== "BOOKING_CREATED" && trigger !== "BOOKING_REQUESTED") return Response.json({ ok: true, ignored: trigger || null });
 
   const p = body.payload || {};
@@ -130,7 +159,7 @@ async function handleCalBooking(request, env) {
   };
   const data = [{ ...base, event_name: "Lead" }, { ...base, event_name: "Schedule" }];
 
-  const res = await fetch(META_EVENTS_URL + "?access_token=" + encodeURIComponent(env.META_CAPI_TOKEN), {
+  const res = await fetch(META_EVENTS_URL + "?access_token=" + encodeURIComponent(token), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ data }),

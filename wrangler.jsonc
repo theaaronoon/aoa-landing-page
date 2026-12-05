@@ -6,6 +6,8 @@
   // worker.js runs only for video files (so viewers can skip around in the VSL) and for /api/*,
   // where Cal.com reports new bookings so they can be sent on to Meta (see worker.js).
   "main": "worker.js",
+  // Keeps the worker's logs (Cloudflare > aoa-landing-page > Observability), so each booking sent to Meta can be checked.
+  "observability": { "enabled": true },
   "assets": {
     "directory": "./",
     "binding": "ASSETS",

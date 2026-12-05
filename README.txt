@@ -42,6 +42,8 @@ Booking tracking from the server (works even when a browser blocks the pixel)
     3. Cal.com > the consultation event type > Webhooks > New: subscriber URL
        https://aoarealestate.com/api/cal-booking, trigger "Booking created", secret = the same
        string as CAL_WEBHOOK_SECRET.
-  Check: https://aoarealestate.com/api/cal-booking shows "ready": true once both secrets are set.
+  Check: https://aoarealestate.com/api/cal-booking shows "ready": true once both secrets are set;
+  add ?check=meta to also see whether Meta accepts the token (no event is sent).
+  Cal.com's "Ping test" also fails if Meta refuses the token. Logs: Cloudflare > Observability.
 
 Your photo is assets/aaron.jpg. Replace that file to change it.
