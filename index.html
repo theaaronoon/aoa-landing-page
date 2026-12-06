@@ -144,6 +144,18 @@ html[data-theme="dark"] .theme .moon{opacity:1;transform:none}
 @keyframes vs-pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.04)}}
 @keyframes vs-wave{0%,100%{opacity:.25}50%{opacity:1}}
 @media (max-width:600px){.vsound{padding:11px 16px 11px 13px;font-size:var(--fs-small);gap:8px}.vsound svg{width:20px;height:20px}}
+/* End screen: when the video finishes it goes back to the thumbnail with a booking button and
+   "Watch again", instead of freezing on the last frame. */
+.vend{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;overflow:hidden;isolation:isolate;background:#000;color:#fff;text-align:center;--btn-bg:#fff;--btn-fg:#141414;--btn-hover:#fff}
+.vend .vbg{position:absolute;inset:-40px;z-index:-2;background:center/cover no-repeat;filter:blur(22px) saturate(1.1);transform:scale(1.05)}
+.vend::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.5)}
+.vend[hidden]{display:none}
+.vend p{font-weight:600;font-size:clamp(1.0625rem,2.4vw,1.75rem);line-height:1.25;letter-spacing:-.01em}
+.vend .vagain{display:inline-flex;align-items:center;gap:8px;padding:6px 4px;border:0;background:none;color:rgba(255,255,255,.82);font:500 var(--fs-small)/1 var(--sans);cursor:pointer;transition:color .2s ease}
+.vend .vagain:hover{color:#fff}
+.vend .vagain svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vend .vagain:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
+@media (max-width:600px){.vend{gap:12px}.vend p{font-size:var(--fs-body)}}
 .video.empty{background:var(--soft);border:1.5px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:var(--fs-small);color:var(--muted)}
 .video.empty svg{width:48px;height:48px}.video.empty circle{fill:none;stroke:currentColor;stroke-width:1.5}.video.empty path{fill:currentColor}
 .featured{display:flex;flex-direction:column;gap:16px;align-items:center;width:100%;margin-top:24px}
@@ -809,6 +821,29 @@ var CONFIG = {
       playBtn.addEventListener("click", withSound);
       soundBtn.addEventListener("click", withSound);
 
+      /* End screen */
+      var endScreen = doc.createElement("div");
+      endScreen.className = "vend"; endScreen.hidden = true;
+      endScreen.innerHTML = '<span class="vbg" aria-hidden="true"></span><p>Ready to plan your next move?</p>' +
+        '<a class="btn" href="#book" data-cta="video_end">Book my free plan</a>' +
+        '<button type="button" class="vagain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v4.5H8"/></svg>Watch again</button>';
+      if (CONFIG.VIDEO_POSTER) endScreen.querySelector(".vbg").style.backgroundImage = 'url("' + CONFIG.VIDEO_POSTER + '")';
+      var endCta = endScreen.querySelector(".btn");
+      decorate(endCta);
+      endCta.addEventListener("click", function () { track("BookCTAClick", true, { placement: "video_end" }); });
+      el.addEventListener("ended", function () {
+        el.controls = false; soundBtn.hidden = true; playBtn.hidden = true;
+        endScreen.hidden = false;
+        track("VideoComplete", true, { sound: started });
+      });
+      endScreen.querySelector(".vagain").addEventListener("click", function () {
+        endScreen.hidden = true;
+        started = true;
+        el.currentTime = 0; el.muted = false; el.controls = true;
+        var p = el.play(); if (p && p.catch) p.catch(function () {});
+        track("VideoPlay", true, { start: "watch_again" });
+      });
+
       if (auto) {
         el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.autoplay = true; el.preload = "auto";
         playBtn.hidden = true;
@@ -836,6 +871,7 @@ var CONFIG = {
     box.textContent = ""; box.classList.remove("empty"); box.appendChild(el);
     if (playBtn) box.appendChild(playBtn);
     if (soundBtn) box.appendChild(soundBtn);
+    if (typeof endScreen !== "undefined") box.appendChild(endScreen);
   }
 
   /* Reveal on scroll */
