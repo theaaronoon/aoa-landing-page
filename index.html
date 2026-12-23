@@ -119,14 +119,33 @@ html[data-theme="dark"] .theme .moon{opacity:1;transform:none}
 @media (max-width:899px){.nav{display:none}.actions{margin-left:auto}.bar{padding:10px 20px;gap:16px}.logo img{height:44px}}
 
 /* Hero */
-.hero{padding:40px 0 96px;text-align:center}
+.hero{padding:16px 0 96px;text-align:center}
 .hero .wrap{display:flex;flex-direction:column;align-items:center;gap:var(--gap)}
 .hero h1{max-width:13em}
 .hero p.lead{color:var(--muted);text-wrap:pretty;max-width:34em}
 .hero .btn{margin-top:8px}
-.hero-rating{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:var(--fs-small);font-weight:500;text-decoration:none}
-.hero-rating svg{width:90px;height:18px;fill:var(--star);flex:none}
-.hero-rating:hover{color:var(--ink)}.hero-rating:hover span{text-decoration:underline}
+/* Hero panel: AOA green, cut-out portrait on rings, two proof cards */
+.stage{position:relative;isolation:isolate;overflow:hidden;width:100%;padding:64px 24px 0;border-radius:28px;background:#143d2e;color:#f6f0e1;display:flex;flex-direction:column;align-items:center;--btn-bg:#f6f0e1;--btn-fg:#143d2e}
+.stage h1{max-width:12em;text-wrap:balance}
+.hero .stage p.lead{margin-top:18px;max-width:31em;color:#cbd6cb;text-wrap:balance}
+.hero .stage .btn{margin-top:26px}
+.stage .btn:hover{color:var(--btn-fg)}
+.rings{position:absolute;left:50%;bottom:0;z-index:-1}
+.rings i{position:absolute;left:0;bottom:0;width:var(--w);height:var(--w);border-radius:50%;transform:translate(-50%,50%);background:#1b4b39}
+.rings i:nth-child(1){--w:1000px}.rings i:nth-child(2){--w:800px;background:#245c47}.rings i:nth-child(3){--w:600px;background:#327359}
+.figure{position:relative;width:100%;max-width:880px;margin-top:28px;display:flex;justify-content:center}
+.figure .me{display:block;width:300px;height:auto}
+.proof{position:absolute;width:216px;padding:18px;border-radius:16px;background:#fff;color:#141414;text-align:left;text-decoration:none;box-shadow:0 18px 40px rgba(0,0,0,.22);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.proof:hover{transform:translateY(-4px)}
+.proof b{display:block;font-size:1.75rem;line-height:1;letter-spacing:-.02em}
+.proof>svg{display:block;width:95px;height:19px;margin:9px 0;fill:#e8a317}
+.proof>span:last-child{display:block;font-size:var(--fs-small);line-height:1.4;color:#5b5b60}
+.p1{left:0;bottom:96px}.p2{right:0;bottom:150px}
+.p2 b{margin:12px 0 8px}
+.faces{display:flex}.faces img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff}.faces img+img{margin-left:-10px}
+.spark{position:absolute;fill:#f2c94c}.s1{width:46px;left:17%;top:40px}.s2{width:38px;right:19%;top:4px}
+.hero .video{margin-top:16px}
+@media (min-width:600px) and (max-width:899px){.proof{width:190px;padding:16px}}
 .video{position:relative;width:100%;max-width:920px;aspect-ratio:16/9;margin-top:32px;border-radius:20px;overflow:hidden;background:#000}
 .video iframe,.video video{width:100%;height:100%;border:0;display:block}
 .vplay{position:absolute;inset:0;margin:auto;width:84px;height:84px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -313,7 +332,15 @@ footer img{height:64px;width:auto;align-self:center;filter:brightness(0) invert(
 @media (max-width:599px){
   :root{--gap:20px}
   .section{padding:64px 0}
-  .hero{padding:24px 0 64px}
+  .hero{padding:12px 0 64px}
+  .stage{padding:38px 14px 0;border-radius:22px}
+  .hero .stage .btn{--h:46px;font-size:.9375rem;margin-right:0}
+  .rings i:nth-child(1){--w:620px}.rings i:nth-child(2){--w:490px}.rings i:nth-child(3){--w:360px}
+  .figure{margin-top:22px;padding-bottom:0}.figure .me{width:236px}
+  .proof{width:calc(50% - 5px);padding:12px;border-radius:14px;bottom:16px}.p1{left:0}.p2{right:0}
+  .proof b{font-size:1.375rem}.proof>svg{width:80px;height:16px;margin:7px 0}.proof>span:last-child{font-size:.8125rem;line-height:1.35}
+  .faces img{width:28px;height:28px}.p2 b{margin:8px 0 6px}
+  .s1{width:32px;left:4%;top:44px}.s2{width:26px;right:7%;top:16px}
   .video{margin-top:24px;border-radius:16px}
   .wrap{padding-left:20px;padding-right:20px}
   .book-card{padding:28px 18px}
@@ -392,10 +419,19 @@ html.js:not(.seen){--pl:.75s}
 <main>
 <section class="hero" id="top">
   <div class="wrap">
-    <h1 class="reveal">Know exactly what to buy, and when.</h1>
-    <a class="hero-rating reveal" style="--d:.08s" href="https://www.propertyguru.com.sg/agent/aaron-oon-13566407" rel="noopener" data-cta="hero-rating"><svg role="img" aria-label="5 out of 5 stars" viewBox="0 0 120 24"><path id="hst" d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/><use href="#hst" x="24"/><use href="#hst" x="48"/><use href="#hst" x="72"/><use href="#hst" x="96"/></svg><span>Rated 5.0 on PropertyGuru</span></a>
-    <p class="lead reveal" style="--d:.14s">After transacting a high volume of deals over a 5-year stint, I've developed an in-depth understanding of the market and consumer sentiment. I'll help you make your next move with data-backed answers.</p>
-    <a class="btn reveal" style="--d:.2s" href="#book" data-cta="hero">Book my free property plan</a>
+    <div class="stage">
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h1 class="reveal">Know exactly what to buy, and when.</h1>
+      <p class="lead reveal" style="--d:.08s">After five years and a high volume of deals, I'll help you make your next move with data-backed answers.</p>
+      <a class="btn reveal" style="--d:.14s" href="#book" data-cta="hero">Book my free property plan</a>
+      <div class="figure reveal" style="--d:.2s">
+        <img class="me" src="assets/aaron-hero.webp" alt="Aaron Oon of AOA Real Estate" width="548" height="886" fetchpriority="high">
+        <svg class="spark s1" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 0l2.6 14.3L33.2 1.8l-3.4 14.1L41 6.9l-9 11.4 14.2-3.5-12.5 6.6L48 24l-14.3 2.6 12.5 6.6L32 29.7l9 11.4-11.2-9 3.4 14.1-6.6-12.5L24 48l-2.6-14.3-6.6 12.5 3.4-14.1L7 41.1l9-11.4-14.2 3.5 12.5-6.6L0 24l14.3-2.6L1.8 14.8 16 18.3 7 6.9l11.2 9-3.4-14.1 6.6 12.5z"/></svg>
+        <svg class="spark s2" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 0c2.4 14.6 9.4 21.6 24 24-14.6 2.4-21.6 9.4-24 24C21.6 33.4 14.6 26.4 0 24 14.6 21.6 21.6 14.6 24 0z"/></svg>
+        <a class="proof p1" href="https://www.propertyguru.com.sg/agent/aaron-oon-13566407" rel="noopener" data-cta="hero-rating"><b>5.0</b><svg role="img" aria-label="5 out of 5 stars" viewBox="0 0 120 24"><path id="hst" d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/><use href="#hst" x="24"/><use href="#hst" x="48"/><use href="#hst" x="72"/><use href="#hst" x="96"/></svg><span>I'm rated five stars by my clients on PropertyGuru.</span></a>
+        <a class="proof p2" href="#videos"><span class="faces" aria-hidden="true"><img src="assets/reels/C8J1KogSV50.webp" alt=""><img src="assets/reels/DRPEnrBk6JZ.webp" alt=""><img src="assets/reels/DKW9AeFTC2e.webp" alt=""></span><b>5M+</b><span>My home tours have millions of views on Instagram.</span></a>
+      </div>
+    </div>
     <div class="video empty reveal" style="--d:.28s" id="video"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M20 16l13 8-13 8z"/></svg><span>16:9 video goes here</span></div>
     <div class="featured">
       <p>As featured in</p>
